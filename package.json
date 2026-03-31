@@ -1,0 +1,12 @@
+{
+  "name": "task-queue-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:infra": "docker compose up -d",
+    "stop:infra": "docker compose down"
+  }
+}
