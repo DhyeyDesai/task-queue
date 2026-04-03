@@ -6,15 +6,28 @@ async function main() {
   await redis.connect();
   console.log('Producer connected to Redis.\n');
 
-  // Define a batch of test jobs — includes one unknown type to test the guard.
   const jobs: Record<string, string>[] = [
-    { type: 'send_email', to: 'alice@example.com', subject: 'Welcome!' },
-    { type: 'generate_report', report_id: '42' },
-    { type: 'upload_image', image_id: '99', size: '1920x1080' },
-    { type: 'resize_image', image_id: '99', width: '800', height: '600' },
-    { type: 'flaky_job', data: 'test-1' },
-    { type: 'flaky_job', data: 'test-2' },
-    { type: 'unknown_task', foo: 'bar' }, // worker should skip this cleanly
+    // 6 fast jobs — should fill the concurrency pool quickly
+    { type: 'send_email', to: 'alice@example.com', subject: 'Welcome' },
+    { type: 'send_email', to: 'bob@example.com', subject: 'Hello' },
+    { type: 'send_email', to: 'charlie@example.com', subject: 'Hi' },
+    { type: 'generate_report', report_id: '1' },
+    { type: 'generate_report', report_id: '2' },
+    { type: 'upload_image', image_id: '10', size: '1024x768' },
+
+    // 5 slow flaky jobs — tests concurrency + retry + DLQ
+    { type: 'flaky_job', data: 'flaky-1' },
+    { type: 'flaky_job', data: 'flaky-2' },
+    { type: 'flaky_job', data: 'flaky-3' },
+    { type: 'flaky_job', data: 'flaky-4' },
+    { type: 'flaky_job', data: 'flaky-5' },
+
+    // 2 more fast jobs — queued behind the flaky batch
+    { type: 'resize_image', image_id: '10', width: '400', height: '300' },
+    { type: 'upload_image', image_id: '20', size: '1920x1080' },
+
+    // 1 unknown type — should skip cleanly
+    { type: 'unknown_task', foo: 'bar' },
   ];
 
   for (const job of jobs) {
