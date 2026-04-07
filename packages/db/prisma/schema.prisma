@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Job {
+  id          String   @id @default(uuid())
+  type        String
+  payload     Json     @default("{}") // Store options/data passed
+  status      JobStatus @default(PENDING)
+  
+  // Concurrency and tracking fields
+  queue       String   @default("default") // queue grouping
+  failCount   Int      @default(0)   // mapped to worker concept
+  maxRetries  Int      @default(3)   // the max allowed retries
+  
+  error       String?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  // Associated logs
+  logs        JobLog[]
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  DLQ
+}
+
+model JobLog {
+  id        String   @id @default(uuid())
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id])
+  level     String   // "info", "warn", "error"
+  message   String
+  createdAt DateTime @default(now())
+}
