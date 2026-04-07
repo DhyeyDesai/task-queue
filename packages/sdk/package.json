@@ -1,0 +1,18 @@
+{
+  "name": "@task-queue/sdk",
+  "version": "1.0.0",
+  "description": "Client SDK for dispatching jobs to the task queue",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "redis": "^4.6.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  }
+}
